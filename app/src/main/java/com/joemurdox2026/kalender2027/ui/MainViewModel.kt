@@ -1,0 +1,193 @@
+package com.joemurdox2026.kalender2027.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.joemurdox2026.kalender2027.data.repository.CurrencyRepository
+import com.joemurdox2026.kalender2027.data.repository.HolidayRepository
+import com.joemurdox2026.kalender2027.data.repository.JakartaEventRepository
+import com.joemurdox2026.kalender2027.data.repository.TechSecurityRepository
+import com.joemurdox2026.kalender2027.domain.model.EventCategory
+import com.joemurdox2026.kalender2027.domain.model.ExchangeRateInfo
+import com.joemurdox2026.kalender2027.domain.model.Holiday
+import com.joemurdox2026.kalender2027.domain.model.JakartaEvent
+import com.joemurdox2026.kalender2027.domain.model.PolicyMetadata
+import com.joemurdox2026.kalender2027.domain.model.PolicySyncResult
+import com.joemurdox2026.kalender2027.domain.model.TechCategory
+import com.joemurdox2026.kalender2027.domain.model.TechSecurityItem
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class FeedUiState<T>(
+    val items: List<T> = emptyList(),
+    val isLoading: Boolean = false,
+    val isOfflineFallback: Boolean = false
+)
+
+class MainViewModel(
+    private val holidayRepository: HolidayRepository,
+    private val currencyRepository: CurrencyRepository,
+    private val jakartaEventRepository: JakartaEventRepository,
+    private val techSecurityRepository: TechSecurityRepository
+) : ViewModel() {
+
+    val holidays: StateFlow<List<Holiday>> = holidayRepository.holidaysFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val policyMetadata: StateFlow<PolicyMetadata> = holidayRepository.policyMetadataFlow
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            PolicyMetadata(
+                version = "1.0.0",
+                skbNumber = "SKB 3 Menteri No. 1205 Tahun 2026, No. 3 Tahun 2026, dan No. 2 Tahun 2026",
+                updatedAt = "2026-09-15",
+                source = "Kementerian Sekretariat Negara RI"
+            )
+        )
+
+    val cachedExchangeRate: StateFlow<ExchangeRateInfo?> = currencyRepository.cachedRateFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val _selectedMonth = MutableStateFlow(1)
+    val selectedMonth: StateFlow<Int> = _selectedMonth.asStateFlow()
+
+    private val _selectedHolidayForSheet = MutableStateFlow<Holiday?>(null)
+    val selectedHolidayForSheet: StateFlow<Holiday?> = _selectedHolidayForSheet.asStateFlow()
+
+    private val _isSyncingPolicy = MutableStateFlow(false)
+    val isSyncingPolicy: StateFlow<Boolean> = _isSyncingPolicy.asStateFlow()
+
+    private val _policySyncMessage = MutableStateFlow<String?>(null)
+    val policySyncMessage: StateFlow<String?> = _policySyncMessage.asStateFlow()
+
+    private val _isRefreshingRate = MutableStateFlow(false)
+    val isRefreshingRate: StateFlow<Boolean> = _isRefreshingRate.asStateFlow()
+
+    private val _jakartaEventsState = MutableStateFlow(FeedUiState<JakartaEvent>())
+    val jakartaEventsState: StateFlow<FeedUiState<JakartaEvent>> = _jakartaEventsState.asStateFlow()
+
+    private val _jakartaFilter = MutableStateFlow(EventCategory.SEMUA)
+    val jakartaFilter: StateFlow<EventCategory> = _jakartaFilter.asStateFlow()
+
+    private val _techState = MutableStateFlow(FeedUiState<TechSecurityItem>())
+    val techState: StateFlow<FeedUiState<TechSecurityItem>> = _techState.asStateFlow()
+
+    private val _techFilter = MutableStateFlow(TechCategory.SEMUA)
+    val techFilter: StateFlow<TechCategory> = _techFilter.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            holidayRepository.ensureSeededFromAssets()
+        }
+        refreshExchangeRate()
+        refreshJakartaEvents()
+        refreshTechSecurity()
+    }
+
+    fun selectMonth(month: Int) {
+        _selectedMonth.value = month.coerceIn(1, 12)
+    }
+
+    fun previousMonth() {
+        _selectedMonth.update { if (it <= 1) 12 else it - 1 }
+    }
+
+    fun nextMonth() {
+        _selectedMonth.update { if (it >= 12) 1 else it + 1 }
+    }
+
+    fun openHolidaySheet(holiday: Holiday) {
+        _selectedHolidayForSheet.value = holiday
+    }
+
+    fun dismissHolidaySheet() {
+        _selectedHolidayForSheet.value = null
+    }
+
+    fun clearPolicySyncMessage() {
+        _policySyncMessage.value = null
+    }
+
+    fun checkSkbPolicyUpdate() {
+        if (_isSyncingPolicy.value) return
+        viewModelScope.launch {
+            _isSyncingPolicy.value = true
+            val message = when (val result = holidayRepository.checkPolicyUpdate()) {
+                is PolicySyncResult.Updated ->
+                    "Kebijakan Diperbarui! ${result.skbNumber} (v${result.version}, ${result.count} tanggal)."
+                is PolicySyncResult.UpToDate ->
+                    "Data sudah mutakhir sesuai ${result.skbNumber} (v${result.version})."
+                is PolicySyncResult.FallbackLocal ->
+                    result.reason
+            }
+            _policySyncMessage.value = message
+            _isSyncingPolicy.value = false
+        }
+    }
+
+    fun refreshExchangeRate() {
+        if (_isRefreshingRate.value) return
+        viewModelScope.launch {
+            _isRefreshingRate.value = true
+            currencyRepository.refreshUsdToIdr()
+            _isRefreshingRate.value = false
+        }
+    }
+
+    fun setJakartaFilter(category: EventCategory) {
+        _jakartaFilter.value = category
+    }
+
+    fun refreshJakartaEvents() {
+        if (_jakartaEventsState.value.isLoading) return
+        viewModelScope.launch {
+            _jakartaEventsState.update { it.copy(isLoading = true) }
+            val (items, isFallback) = jakartaEventRepository.fetchJakartaEvents()
+            _jakartaEventsState.value = FeedUiState(
+                items = items,
+                isLoading = false,
+                isOfflineFallback = isFallback
+            )
+        }
+    }
+
+    fun setTechFilter(category: TechCategory) {
+        _techFilter.value = category
+    }
+
+    fun refreshTechSecurity() {
+        if (_techState.value.isLoading) return
+        viewModelScope.launch {
+            _techState.update { it.copy(isLoading = true) }
+            val (items, isFallback) = techSecurityRepository.fetchTechSecurityFeed()
+            _techState.value = FeedUiState(
+                items = items,
+                isLoading = false,
+                isOfflineFallback = isFallback
+            )
+        }
+    }
+
+    class Factory(
+        private val holidayRepository: HolidayRepository,
+        private val currencyRepository: CurrencyRepository,
+        private val jakartaEventRepository: JakartaEventRepository,
+        private val techSecurityRepository: TechSecurityRepository
+    ) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            return MainViewModel(
+                holidayRepository = holidayRepository,
+                currencyRepository = currencyRepository,
+                jakartaEventRepository = jakartaEventRepository,
+                techSecurityRepository = techSecurityRepository
+            ) as T
+        }
+    }
+}

@@ -1,0 +1,205 @@
+package com.joemurdox2026.kalender2027
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.joemurdox2026.kalender2027.ui.MainViewModel
+import com.joemurdox2026.kalender2027.ui.components.HolidayHistoryBottomSheet
+import com.joemurdox2026.kalender2027.ui.navigation.BottomNavTab
+import com.joemurdox2026.kalender2027.ui.screens.calendar.CalendarScreen
+import com.joemurdox2026.kalender2027.ui.screens.info.InfoCurrencyScreen
+import com.joemurdox2026.kalender2027.ui.screens.jakarta.JakartaEventScreen
+import com.joemurdox2026.kalender2027.ui.screens.tech.TechSecurityScreen
+import com.joemurdox2026.kalender2027.ui.theme.CorpGreenEnd
+import com.joemurdox2026.kalender2027.ui.theme.EmeraldAccent
+import com.joemurdox2026.kalender2027.ui.theme.Kalender2027Theme
+import com.joemurdox2026.kalender2027.ui.theme.NavyPrimary
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.parseColor("#0B1F3A")),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.parseColor("#0B1F3A"))
+        )
+
+        val app = application as KalenderApplication
+
+        setContent {
+            Kalender2027Theme {
+                val viewModel: MainViewModel = viewModel(
+                    factory = MainViewModel.Factory(
+                        holidayRepository = app.holidayRepository,
+                        currencyRepository = app.currencyRepository,
+                        jakartaEventRepository = app.jakartaEventRepository,
+                        techSecurityRepository = app.techSecurityRepository
+                    )
+                )
+                Kalender2027App(viewModel = viewModel)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Kalender2027App(viewModel: MainViewModel) {
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
+    val selectedMonth by viewModel.selectedMonth.collectAsStateWithLifecycle()
+    val holidays by viewModel.holidays.collectAsStateWithLifecycle()
+    val policyMetadata by viewModel.policyMetadata.collectAsStateWithLifecycle()
+    val isSyncingPolicy by viewModel.isSyncingPolicy.collectAsStateWithLifecycle()
+    val policySyncMessage by viewModel.policySyncMessage.collectAsStateWithLifecycle()
+    val selectedHolidayForSheet by viewModel.selectedHolidayForSheet.collectAsStateWithLifecycle()
+
+    val exchangeRate by viewModel.cachedExchangeRate.collectAsStateWithLifecycle()
+    val isRefreshingRate by viewModel.isRefreshingRate.collectAsStateWithLifecycle()
+
+    val jakartaState by viewModel.jakartaEventsState.collectAsStateWithLifecycle()
+    val jakartaFilter by viewModel.jakartaFilter.collectAsStateWithLifecycle()
+
+    val techState by viewModel.techState.collectAsStateWithLifecycle()
+    val techFilter by viewModel.techFilter.collectAsStateWithLifecycle()
+
+    val navigateToTab: (BottomNavTab) -> Unit = { tab ->
+        navController.navigate(tab.route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = NavyPrimary,
+        bottomBar = {
+            NavigationBar(
+                containerColor = NavyPrimary,
+                contentColor = Color.White
+            ) {
+                BottomNavTab.entries.forEach { tab ->
+                    val selected = currentRoute == tab.route
+                    NavigationBarItem(
+                        selected = selected,
+                        onClick = { navigateToTab(tab) },
+                        icon = {
+                            Icon(
+                                imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                contentDescription = tab.label
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = tab.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = EmeraldAccent,
+                            selectedTextColor = EmeraldAccent,
+                            indicatorColor = CorpGreenEnd,
+                            unselectedIconColor = Color.White.copy(alpha = 0.65f),
+                            unselectedTextColor = Color.White.copy(alpha = 0.65f)
+                        )
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            NavHost(
+                navController = navController,
+                startDestination = BottomNavTab.KALENDER.route
+            ) {
+                composable(BottomNavTab.KALENDER.route) {
+                    CalendarScreen(
+                        selectedMonth = selectedMonth,
+                        holidays = holidays,
+                        policyMetadata = policyMetadata,
+                        isSyncingPolicy = isSyncingPolicy,
+                        policySyncMessage = policySyncMessage,
+                        onSelectMonth = viewModel::selectMonth,
+                        onPreviousMonth = viewModel::previousMonth,
+                        onNextMonth = viewModel::nextMonth,
+                        onHolidayClick = viewModel::openHolidaySheet,
+                        onCheckPolicyUpdate = viewModel::checkSkbPolicyUpdate,
+                        onOpenJakartaEvents = { navigateToTab(BottomNavTab.JAKARTA) }
+                    )
+                }
+
+                composable(BottomNavTab.JAKARTA.route) {
+                    JakartaEventScreen(
+                        state = jakartaState,
+                        selectedFilter = jakartaFilter,
+                        onFilterSelected = viewModel::setJakartaFilter,
+                        onRefresh = viewModel::refreshJakartaEvents
+                    )
+                }
+
+                composable(BottomNavTab.TECH.route) {
+                    TechSecurityScreen(
+                        state = techState,
+                        selectedFilter = techFilter,
+                        onFilterSelected = viewModel::setTechFilter,
+                        onRefresh = viewModel::refreshTechSecurity
+                    )
+                }
+
+                composable(BottomNavTab.INFO.route) {
+                    InfoCurrencyScreen(
+                        exchangeRate = exchangeRate,
+                        isRefreshingRate = isRefreshingRate,
+                        policyMetadata = policyMetadata,
+                        isSyncingPolicy = isSyncingPolicy,
+                        policySyncMessage = policySyncMessage,
+                        holidays = holidays,
+                        onRefreshRate = viewModel::refreshExchangeRate,
+                        onCheckPolicyUpdate = viewModel::checkSkbPolicyUpdate,
+                        onHolidayClick = viewModel::openHolidaySheet
+                    )
+                }
+            }
+        }
+    }
+
+    selectedHolidayForSheet?.let { holiday ->
+        HolidayHistoryBottomSheet(
+            holiday = holiday,
+            onDismiss = viewModel::dismissHolidaySheet
+        )
+    }
+}

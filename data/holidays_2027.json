@@ -1,0 +1,165 @@
+{
+  "year": 2027,
+  "version": "1.0.0",
+  "skbNumber": "SKB 3 Menteri No. 1205 Tahun 2026, No. 3 Tahun 2026, dan No. 2 Tahun 2026",
+  "updatedAt": "2026-09-15",
+  "source": "Kementerian Sekretariat Negara / Kemenko PMK RI",
+  "holidays": [
+    {
+      "date": "2027-01-01",
+      "name": "Tahun Baru 2027 Masehi",
+      "category": "LIBUR_NASIONAL",
+      "history": "Tahun Baru Masehi memperingati hari pertama dalam kalender Gregorian yang ditetapkan secara global sejak reformasi kalender oleh Paus Gregorius XIII pada tahun 1582. Di Indonesia, peringatan ini menjadi momentum refleksi akhir tahun dan penyambutan resolusi baru bagi seluruh lapisan masyarakat lintas agama dan budaya."
+    },
+    {
+      "date": "2027-01-05",
+      "name": "Isra Mikraj Nabi Muhammad saw.",
+      "category": "LIBUR_NASIONAL",
+      "history": "Isra Mikraj memperingati perjalanan malam spiritual Nabi Muhammad saw. dari Masjidil Haram di Makkah ke Masjidil Aqsa di Yerusalem (Isra), lalu naik ke Sidratul Muntaha (Mikraj) untuk menerima perintah salat lima waktu. Karena kalender Hijriah lebih pendek sekitar 11 hari dari kalender Masehi, tahun 2027 menjadi tahun istimewa yang memiliki dua kali peringatan Isra Mikraj (Januari dan Desember)."
+    },
+    {
+      "date": "2027-02-05",
+      "name": "Cuti Bersama Tahun Baru Imlek 2578 Kongzili",
+      "category": "CUTI_BERSAMA",
+      "history": "Pemerintah menetapkan hari Jumat, 5 Februari 2027 sebagai cuti bersama menjelang Tahun Baru Imlek 2578 Kongzili agar masyarakat yang merayakan memiliki waktu berkumpul bersama keluarga dan bersilaturahmi. Pelaksanaan bagi ASN mengikuti regulasi pemerintah, sementara sektor swasta disesuaikan kebijakan perusahaan."
+    },
+    {
+      "date": "2027-02-06",
+      "name": "Tahun Baru Imlek 2578 Kongzili",
+      "category": "LIBUR_NASIONAL",
+      "history": "Tahun Baru Imlek menandai pergantian tahun berdasarkan kalender lunar tradisional Tionghoa dan Kongzili. Di Indonesia, Imlek resmi ditetapkan sebagai hari libur nasional sejak tahun 2003 melalui Keputusan Presiden sebagai bentuk pengakuan keberagaman budaya dan tradisi Tionghoa di Nusantara."
+    },
+    {
+      "date": "2027-03-08",
+      "name": "Hari Suci Nyepi (Tahun Baru Saka 1949)",
+      "category": "LIBUR_NASIONAL",
+      "history": "Nyepi adalah hari raya umat Hindu untuk menyambut Tahun Baru Saka yang dirayakan dengan Catur Brata Penyepian: amati geni (tidak menyalakan api), amati karya (tidak bekerja), amati lelungan (tidak bepergian), dan amati lelanguan (tidak bersenang-senang). Sejak 1983, Nyepi ditetapkan sebagai hari libur nasional di Indonesia."
+    },
+    {
+      "date": "2027-03-09",
+      "name": "Cuti Bersama Hari Raya Idulfitri 1448 Hijriah",
+      "category": "CUTI_BERSAMA",
+      "history": "Cuti bersama ini menjadi bagian dari rangkaian libur panjang Lebaran 2027 yang berdekatan dengan Hari Suci Nyepi. Kebijakan ini bertujuan memperlancar arus mudik nasional sekaligus menggerakkan aktivitas ekonomi dan pariwisata domestik."
+    },
+    {
+      "date": "2027-03-10",
+      "name": "Hari Raya Idulfitri 1448 Hijriah",
+      "category": "LIBUR_NASIONAL",
+      "history": "Idulfitri (1 Syawal 1448 H) menandai berakhirnya ibadah puasa bulan suci Ramadan. Di Indonesia, perayaan ini identik dengan tradisi mudik, salat Id, sungkeman, dan saling memaafkan (halalbihalal). Penetapan resmi tanggal 1 Syawal tetap mengacu pada Sidang Isbat Kementerian Agama RI."
+    },
+    {
+      "date": "2027-03-11",
+      "name": "Hari Raya Idulfitri 1448 Hijriah (Hari Kedua)",
+      "category": "LIBUR_NASIONAL",
+      "history": "Hari kedua Idulfitri (2 Syawal 1448 H) merupakan bagian dari dua hari libur nasional utama Lebaran di Indonesia. Pada hari ini masyarakat melanjutkan silaturahmi dengan keluarga besar, kerabat, dan tetangga."
+    },
+    {
+      "date": "2027-03-12",
+      "name": "Cuti Bersama Hari Raya Idulfitri 1448 Hijriah",
+      "category": "CUTI_BERSAMA",
+      "history": "Cuti bersama hari Jumat setelah Lebaran ditetapkan pemerintah guna memberikan ruang istirahat dan waktu perjalanan balik yang lebih merata bagi pemudik di seluruh Indonesia."
+    },
+    {
+      "date": "2027-03-15",
+      "name": "Cuti Bersama Hari Raya Idulfitri 1448 Hijriah",
+      "category": "CUTI_BERSAMA",
+      "history": "Cuti bersama tambahan pada Senin, 15 Maret 2027 melengkapi rangkaian libur panjang Nyepi dan Idulfitri 1448 H agar distribusi arus balik pasca-Lebaran berjalan lebih aman dan terkendali."
+    },
+    {
+      "date": "2027-03-25",
+      "name": "Cuti Bersama Wafat Yesus Kristus",
+      "category": "CUTI_BERSAMA",
+      "history": "Pemerintah menetapkan Kamis, 25 Maret 2027 sebagai cuti bersama menjelang peringatan Wafat Yesus Kristus (Jumat Agung) guna mendukung kelancaran ibadah Pekan Suci umat Kristiani."
+    },
+    {
+      "date": "2027-03-26",
+      "name": "Wafat Yesus Kristus",
+      "category": "LIBUR_NASIONAL",
+      "history": "Wafat Yesus Kristus (Jumat Agung) memperingati peristiwa penyaliban dan wafatnya Yesus Kristus di Bukit Golgota sebagai bagian sentral iman Kristiani sebelum Hari Raya Paskah."
+    },
+    {
+      "date": "2027-03-28",
+      "name": "Kebangkitan Yesus Kristus (Paskah)",
+      "category": "LIBUR_NASIONAL",
+      "history": "Hari Raya Paskah memperingati kebangkitan Yesus Kristus pada hari ketiga setelah wafat-Nya. Mulai tahun 2024, pemerintah menggunakan penamaan resmi Kebangkitan Yesus Kristus (Paskah) dalam daftar hari libur nasional."
+    },
+    {
+      "date": "2027-05-01",
+      "name": "Hari Buruh Internasional",
+      "category": "LIBUR_NASIONAL",
+      "history": "Hari Buruh Internasional (May Day) berakar dari gerakan pekerja abad ke-19 yang memperjuangkan jam kerja manusiawi 8 jam sehari. Di Indonesia, May Day kembali ditetapkan sebagai hari libur nasional mulai tahun 2014."
+    },
+    {
+      "date": "2027-05-06",
+      "name": "Kenaikan Yesus Kristus",
+      "category": "LIBUR_NASIONAL",
+      "history": "Hari Kenaikan Yesus Kristus diperingati 40 hari setelah Hari Raya Paskah. Bagi umat Kristiani, peringatan ini mengenang terangkatnya Yesus Kristus ke surga."
+    },
+    {
+      "date": "2027-05-17",
+      "name": "Hari Raya Iduladha 1448 Hijriah",
+      "category": "LIBUR_NASIONAL",
+      "history": "Iduladha (10 Zulhijah 1448 H) memperingati keteladanan Nabi Ibrahim a.s. dan Nabi Ismail a.s. dalam ketaatan kepada Allah Swt. Umat Islam merayakannya dengan salat Id dan penyembelihan hewan kurban untuk dibagikan kepada sesama."
+    },
+    {
+      "date": "2027-05-18",
+      "name": "Cuti Bersama Hari Raya Iduladha 1448 Hijriah",
+      "category": "CUTI_BERSAMA",
+      "history": "Cuti bersama ini menjembatani libur nasional Iduladha 1448 H dan perayaan Hari Raya Waisak 2571 BE pada pekan yang sama."
+    },
+    {
+      "date": "2027-05-19",
+      "name": "Cuti Bersama Hari Raya Waisak 2571 BE",
+      "category": "CUTI_BERSAMA",
+      "history": "Cuti bersama menjelang Hari Raya Waisak 2571 BE memberikan kesempatan bagi umat Buddha untuk mengikuti rangkaian prosesi dan ibadah Waisak, termasuk yang terpusat di Candi Borobudur dan Mendut."
+    },
+    {
+      "date": "2027-05-20",
+      "name": "Hari Raya Waisak 2571 BE",
+      "category": "LIBUR_NASIONAL",
+      "history": "Waisak memperingati tiga peristiwa agung dalam kehidupan Siddhartha Gautama (Trisuci Waisak): kelahiran, tercapainya penerangan sempurna (Buddha), dan parinibbana. Di Indonesia, Waisak resmi menjadi hari libur nasional sejak tahun 1983."
+    },
+    {
+      "date": "2027-06-01",
+      "name": "Hari Lahir Pancasila",
+      "category": "LIBUR_NASIONAL",
+      "history": "Hari Lahir Pancasila memperingati pidato Bung Karno di hadapan sidang BPUPKI pada 1 Juni 1945 yang pertama kali mengemukakan konsep dasar negara Pancasila. Ditetapkan sebagai hari libur nasional melalui Keppres Nomor 24 Tahun 2016."
+    },
+    {
+      "date": "2027-06-06",
+      "name": "1 Muharam Tahun Baru Islam 1449 Hijriah",
+      "category": "LIBUR_NASIONAL",
+      "history": "1 Muharam menandai dimulainya tahun baru kalender Hijriah yang ditetapkan pada masa Khalifah Umar bin Khattab r.a. dengan merujuk pada peristiwa hijrah Nabi Muhammad saw. dari Makkah ke Madinah pada tahun 622 M."
+    },
+    {
+      "date": "2027-08-15",
+      "name": "Maulid Nabi Muhammad saw.",
+      "category": "LIBUR_NASIONAL",
+      "history": "Maulid Nabi diperingati setiap 12 Rabiulawal untuk mengenang kelahiran Nabi Muhammad saw. di Makkah. Di berbagai daerah Indonesia, tradisi ini dirayakan dengan pengajian, shalawat, hingga tradisi lokal seperti Sekaten dan Grebeg Maulud."
+    },
+    {
+      "date": "2027-08-17",
+      "name": "Hari Proklamasi Kemerdekaan RI",
+      "category": "LIBUR_NASIONAL",
+      "history": "Pada 17 Agustus 1945, Soekarno dan Mohammad Hatta membacakan teks Proklamasi Kemerdekaan Indonesia di Jalan Pegangsaan Timur No. 56, Jakarta. Tahun 2027 menandai peringatan HUT ke-82 Kemerdekaan Republik Indonesia."
+    },
+    {
+      "date": "2027-12-24",
+      "name": "Cuti Bersama Kelahiran Yesus Kristus (Natal)",
+      "category": "CUTI_BERSAMA",
+      "history": "Cuti bersama pada malam Natal (Jumat, 24 Desember 2027) ditetapkan untuk memudahkan masyarakat melakukan perjalanan mudik akhir tahun dan mempersiapkan peribadatan Hari Raya Natal."
+    },
+    {
+      "date": "2027-12-25",
+      "name": "Kelahiran Yesus Kristus (Natal)",
+      "category": "LIBUR_NASIONAL",
+      "history": "Hari Raya Natal memperingati kelahiran Yesus Kristus di Betlehem. Di Indonesia, Natal dirayakan dengan penuh sukacita, ibadah gereja, serta semangat perdamaian dan persaudaraan antarumat beragama."
+    },
+    {
+      "date": "2027-12-26",
+      "name": "Isra Mikraj Nabi Muhammad saw.",
+      "category": "LIBUR_NASIONAL",
+      "history": "Peringatan kedua Isra Mikraj Nabi Muhammad saw. dalam tahun Masehi 2027 (bertepatan dengan 27 Rajab 1449 H). Peristiwa ini mengingatkan umat Islam akan pentingnya salat lima waktu serta keimanan yang kokoh."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+<resources>
+    <color name="navy_primary">#0B1F3A</color>
+    <color name="navy_secondary">#0F2544</color>
+    <color name="corp_green">#0F3D2E</color>
+    <color name="corp_green_light">#14533E</color>
+    <color name="emerald_border">#10B981</color>
+    <color name="emerald_accent">#6EE7B7</color>
+</resources>
