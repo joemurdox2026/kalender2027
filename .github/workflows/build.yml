@@ -3,12 +3,13 @@ name: Build, Lint & Security Audit
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   secret-scan:
@@ -88,3 +89,15 @@ jobs:
           path: |
             app/build/reports/lint-results-debug.html
             app/build/reports/lint-results-debug.xml
+
+      - name: Publish GitHub Release with APKs
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete "${GITHUB_REF_NAME}" --yes 2>/dev/null || true
+          gh release create "${GITHUB_REF_NAME}" \
+            dist/kalender2027.apk \
+            dist/kalender2027-debug.apk \
+            --title "kalender2027 ${GITHUB_REF_NAME}" \
+            --notes "Unduh langsung file APK (tanpa ekstrak zip): kalender2027.apk (Release R8 minified, rekomendasi) atau kalender2027-debug.apk (Debug). Minimal Android 8.0 (API 26) — Target Android 15 (API 35)."
