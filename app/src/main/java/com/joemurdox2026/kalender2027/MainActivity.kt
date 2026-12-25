@@ -34,8 +34,7 @@ import com.joemurdox2026.kalender2027.ui.screens.calendar.CalendarScreen
 import com.joemurdox2026.kalender2027.ui.screens.info.InfoCurrencyScreen
 import com.joemurdox2026.kalender2027.ui.screens.jakarta.JakartaEventScreen
 import com.joemurdox2026.kalender2027.ui.screens.tech.TechSecurityScreen
-import com.joemurdox2026.kalender2027.ui.theme.CorpGreenEnd
-import com.joemurdox2026.kalender2027.ui.theme.EmeraldAccent
+import com.joemurdox2026.kalender2027.ui.theme.GoldPrimary
 import com.joemurdox2026.kalender2027.ui.theme.Kalender2027Theme
 import com.joemurdox2026.kalender2027.ui.theme.NavyPrimary
 
@@ -80,6 +79,8 @@ private fun Kalender2027App(viewModel: MainViewModel) {
 
     val exchangeRate by viewModel.cachedExchangeRate.collectAsStateWithLifecycle()
     val isRefreshingRate by viewModel.isRefreshingRate.collectAsStateWithLifecycle()
+    val currencyHistory by viewModel.currencyHistory.collectAsStateWithLifecycle()
+    val isLoadingHistory by viewModel.isLoadingHistory.collectAsStateWithLifecycle()
 
     val jakartaState by viewModel.jakartaEventsState.collectAsStateWithLifecycle()
     val jakartaFilter by viewModel.jakartaFilter.collectAsStateWithLifecycle()
@@ -125,9 +126,9 @@ private fun Kalender2027App(viewModel: MainViewModel) {
                             )
                         },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = EmeraldAccent,
-                            selectedTextColor = EmeraldAccent,
-                            indicatorColor = CorpGreenEnd,
+                            selectedIconColor = NavyPrimary,
+                            selectedTextColor = GoldPrimary,
+                            indicatorColor = GoldPrimary,
                             unselectedIconColor = Color.White.copy(alpha = 0.65f),
                             unselectedTextColor = Color.White.copy(alpha = 0.65f)
                         )
@@ -163,33 +164,32 @@ private fun Kalender2027App(viewModel: MainViewModel) {
 
                 composable(BottomNavTab.JAKARTA.route) {
                     JakartaEventScreen(
+                        selectedMonth = selectedMonth,
                         state = jakartaState,
                         selectedFilter = jakartaFilter,
                         onFilterSelected = viewModel::setJakartaFilter,
-                        onRefresh = viewModel::refreshJakartaEvents
+                        onRefresh = { viewModel.refreshJakartaEvents(selectedMonth) }
                     )
                 }
 
                 composable(BottomNavTab.TECH.route) {
                     TechSecurityScreen(
+                        selectedMonth = selectedMonth,
                         state = techState,
                         selectedFilter = techFilter,
                         onFilterSelected = viewModel::setTechFilter,
-                        onRefresh = viewModel::refreshTechSecurity
+                        onRefresh = { viewModel.refreshTechSecurity(selectedMonth) }
                     )
                 }
 
-                composable(BottomNavTab.INFO.route) {
+                composable(BottomNavTab.KURS.route) {
                     InfoCurrencyScreen(
+                        selectedMonth = selectedMonth,
                         exchangeRate = exchangeRate,
                         isRefreshingRate = isRefreshingRate,
-                        policyMetadata = policyMetadata,
-                        isSyncingPolicy = isSyncingPolicy,
-                        policySyncMessage = policySyncMessage,
-                        holidays = holidays,
-                        onRefreshRate = viewModel::refreshExchangeRate,
-                        onCheckPolicyUpdate = viewModel::checkSkbPolicyUpdate,
-                        onHolidayClick = viewModel::openHolidaySheet
+                        currencyHistory = currencyHistory,
+                        isLoadingHistory = isLoadingHistory,
+                        onRefreshRate = viewModel::refreshExchangeRate
                     )
                 }
             }

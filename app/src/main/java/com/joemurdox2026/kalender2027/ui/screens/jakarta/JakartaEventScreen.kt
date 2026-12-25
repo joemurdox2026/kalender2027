@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -45,10 +46,11 @@ import com.joemurdox2026.kalender2027.domain.model.EventCategory
 import com.joemurdox2026.kalender2027.domain.model.JakartaEvent
 import com.joemurdox2026.kalender2027.ui.FeedUiState
 import com.joemurdox2026.kalender2027.ui.theme.CardWhite
-import com.joemurdox2026.kalender2027.ui.theme.CorpGreenStart
 import com.joemurdox2026.kalender2027.ui.theme.DarkText
-import com.joemurdox2026.kalender2027.ui.theme.EmeraldAccent
-import com.joemurdox2026.kalender2027.ui.theme.EmeraldBorder
+import com.joemurdox2026.kalender2027.ui.theme.GoldBright
+import com.joemurdox2026.kalender2027.ui.theme.GoldPrimary
+import com.joemurdox2026.kalender2027.ui.theme.GoldSoftBg
+import com.joemurdox2026.kalender2027.ui.theme.GoldTextDark
 import com.joemurdox2026.kalender2027.ui.theme.HolidayBg
 import com.joemurdox2026.kalender2027.ui.theme.HolidayCrimson
 import com.joemurdox2026.kalender2027.ui.theme.MutedText
@@ -58,16 +60,19 @@ import com.joemurdox2026.kalender2027.ui.theme.ScreenBackground
 import com.joemurdox2026.kalender2027.ui.theme.SubtleBorder
 import com.joemurdox2026.kalender2027.ui.theme.UrgencyInfo
 import com.joemurdox2026.kalender2027.ui.theme.UrgencyInfoBg
+import com.joemurdox2026.kalender2027.util.DateUtils
 import com.joemurdox2026.kalender2027.util.SafeUrlHelper
 
 @Composable
 fun JakartaEventScreen(
+    selectedMonth: Int,
     state: FeedUiState<JakartaEvent>,
     selectedFilter: EventCategory,
     onFilterSelected: (EventCategory) -> Unit,
     onRefresh: () -> Unit
 ) {
     val context = LocalContext.current
+    val monthLabel = "${DateUtils.monthName(selectedMonth)} 2027"
     val filteredItems = if (selectedFilter == EventCategory.SEMUA) {
         state.items
     } else {
@@ -79,7 +84,7 @@ fun JakartaEventScreen(
             .fillMaxSize()
             .background(ScreenBackground)
     ) {
-        // Navy Header
+        // Navy Header with Yellow/Gold accents synced to selected month
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -94,11 +99,31 @@ fun JakartaEventScreen(
                     style = MaterialTheme.typography.headlineSmall,
                     color = Color.White
                 )
-                Text(
-                    text = "Pantauan demo, konser musik, & agenda besar Jakarta",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = EmeraldAccent
-                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Surface(
+                    color = GoldPrimary.copy(alpha = 0.16f),
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, GoldPrimary)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.CalendarMonth,
+                            contentDescription = null,
+                            tint = GoldBright,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = "Bulan dipilih: $monthLabel",
+                            color = GoldBright,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
             }
             IconButton(
                 onClick = onRefresh,
@@ -108,13 +133,13 @@ fun JakartaEventScreen(
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
                         strokeWidth = 2.dp,
-                        color = EmeraldAccent
+                        color = GoldPrimary
                     )
                 } else {
                     Icon(
                         imageVector = Icons.Filled.Refresh,
                         contentDescription = "Segarkan berita Jakarta",
-                        tint = EmeraldAccent
+                        tint = GoldPrimary
                     )
                 }
             }
@@ -137,8 +162,8 @@ fun JakartaEventScreen(
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = CorpGreenStart,
-                        selectedLabelColor = EmeraldAccent,
+                        selectedContainerColor = NavyPrimary,
+                        selectedLabelColor = GoldBright,
                         containerColor = CardWhite,
                         labelColor = DarkText
                     ),
@@ -146,7 +171,7 @@ fun JakartaEventScreen(
                         enabled = true,
                         selected = selected,
                         borderColor = SubtleBorder,
-                        selectedBorderColor = EmeraldBorder
+                        selectedBorderColor = NavyPrimary
                     )
                 )
             }
@@ -157,13 +182,13 @@ fun JakartaEventScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
-                color = UrgencyInfoBg,
-                shape = RoundedCornerShape(10.dp)
+                color = GoldSoftBg,
+                shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    text = "Mode offline: menampilkan panduan terkurasi. Tekan tombol Refresh saat online untuk menarik RSS berita terkini.",
+                    text = "Mode offline: menampilkan agenda terkurasi $monthLabel. Tekan Refresh saat online untuk menarik RSS berita terkini.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = UrgencyInfo,
+                    color = GoldTextDark,
                     modifier = Modifier.padding(10.dp)
                 )
             }
@@ -189,12 +214,12 @@ fun JakartaEventScreen(
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = CardWhite),
                         border = BorderStroke(1.dp, SubtleBorder)
                     ) {
                         Text(
-                            text = "Belum ada berita untuk kategori ${selectedFilter.label}.",
+                            text = "Belum ada berita kategori ${selectedFilter.label} untuk $monthLabel.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MutedText,
                             modifier = Modifier.padding(16.dp)
@@ -220,17 +245,18 @@ private fun JakartaEventCard(
 ) {
     val (badgeBg, badgeText) = when (event.category) {
         EventCategory.DEMO -> HolidayBg to HolidayCrimson
-        EventCategory.KONSER -> CorpGreenStart.copy(alpha = 0.12f) to CorpGreenStart
+        EventCategory.KONSER -> GoldSoftBg to GoldTextDark
         else -> UrgencyInfoBg to UrgencyInfo
     }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = CardWhite),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         border = BorderStroke(1.dp, SubtleBorder)
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -255,7 +281,7 @@ private fun JakartaEventCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Text(
                 text = event.title,

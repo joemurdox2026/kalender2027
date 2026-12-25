@@ -35,3 +35,12 @@ data class OpenErApiResponseDto(
     val base_code: String = "USD",
     val rates: Map<String, Double> = emptyMap()
 )
+
+@Serializable
+data class FrankfurterTimeSeriesResponseDto(
+    val amount: Double = 1.0,
+    val base: String = "USD",
+    val start_date: String = "",
+    val end_date: String = "",
+    val rates: Map<String, Map<String, Double>> = emptyMap()
+)

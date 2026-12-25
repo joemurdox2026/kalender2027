@@ -22,6 +22,9 @@ interface ExchangeRateApiService {
     suspend fun fetchFromFrankfurter(): FrankfurterResponseDto
 
     @GET
+    suspend fun fetchTimeSeries(@Url url: String): FrankfurterTimeSeriesResponseDto
+
+    @GET
     suspend fun fetchFromOpenEr(@Url url: String): OpenErApiResponseDto
 }
 

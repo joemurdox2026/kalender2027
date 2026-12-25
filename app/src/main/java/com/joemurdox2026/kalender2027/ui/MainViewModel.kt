@@ -7,6 +7,7 @@ import com.joemurdox2026.kalender2027.data.repository.CurrencyRepository
 import com.joemurdox2026.kalender2027.data.repository.HolidayRepository
 import com.joemurdox2026.kalender2027.data.repository.JakartaEventRepository
 import com.joemurdox2026.kalender2027.data.repository.TechSecurityRepository
+import com.joemurdox2026.kalender2027.domain.model.CurrencyHistoryData
 import com.joemurdox2026.kalender2027.domain.model.EventCategory
 import com.joemurdox2026.kalender2027.domain.model.ExchangeRateInfo
 import com.joemurdox2026.kalender2027.domain.model.Holiday
@@ -15,6 +16,7 @@ import com.joemurdox2026.kalender2027.domain.model.PolicyMetadata
 import com.joemurdox2026.kalender2027.domain.model.PolicySyncResult
 import com.joemurdox2026.kalender2027.domain.model.TechCategory
 import com.joemurdox2026.kalender2027.domain.model.TechSecurityItem
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -69,6 +71,12 @@ class MainViewModel(
     private val _isRefreshingRate = MutableStateFlow(false)
     val isRefreshingRate: StateFlow<Boolean> = _isRefreshingRate.asStateFlow()
 
+    private val _currencyHistory = MutableStateFlow<CurrencyHistoryData?>(null)
+    val currencyHistory: StateFlow<CurrencyHistoryData?> = _currencyHistory.asStateFlow()
+
+    private val _isLoadingHistory = MutableStateFlow(false)
+    val isLoadingHistory: StateFlow<Boolean> = _isLoadingHistory.asStateFlow()
+
     private val _jakartaEventsState = MutableStateFlow(FeedUiState<JakartaEvent>())
     val jakartaEventsState: StateFlow<FeedUiState<JakartaEvent>> = _jakartaEventsState.asStateFlow()
 
@@ -81,25 +89,40 @@ class MainViewModel(
     private val _techFilter = MutableStateFlow(TechCategory.SEMUA)
     val techFilter: StateFlow<TechCategory> = _techFilter.asStateFlow()
 
+    private var monthSyncJob: Job? = null
+
     init {
         viewModelScope.launch {
             holidayRepository.ensureSeededFromAssets()
         }
         refreshExchangeRate()
-        refreshJakartaEvents()
-        refreshTechSecurity()
+        syncAllForSelectedMonth(_selectedMonth.value)
     }
 
     fun selectMonth(month: Int) {
-        _selectedMonth.value = month.coerceIn(1, 12)
+        val target = month.coerceIn(1, 12)
+        if (target == _selectedMonth.value) return
+        _selectedMonth.value = target
+        syncAllForSelectedMonth(target)
     }
 
     fun previousMonth() {
-        _selectedMonth.update { if (it <= 1) 12 else it - 1 }
+        val target = if (_selectedMonth.value <= 1) 12 else _selectedMonth.value - 1
+        selectMonth(target)
     }
 
     fun nextMonth() {
-        _selectedMonth.update { if (it >= 12) 1 else it + 1 }
+        val target = if (_selectedMonth.value >= 12) 1 else _selectedMonth.value + 1
+        selectMonth(target)
+    }
+
+    private fun syncAllForSelectedMonth(month: Int) {
+        monthSyncJob?.cancel()
+        monthSyncJob = viewModelScope.launch {
+            launch { refreshJakartaEvents(month) }
+            launch { refreshTechSecurity(month) }
+            launch { refreshCurrencyHistory(month) }
+        }
     }
 
     fun openHolidaySheet(holiday: Holiday) {
@@ -108,10 +131,6 @@ class MainViewModel(
 
     fun dismissHolidaySheet() {
         _selectedHolidayForSheet.value = null
-    }
-
-    fun clearPolicySyncMessage() {
-        _policySyncMessage.value = null
     }
 
     fun checkSkbPolicyUpdate() {
@@ -138,17 +157,25 @@ class MainViewModel(
             currencyRepository.refreshUsdToIdr()
             _isRefreshingRate.value = false
         }
+        refreshCurrencyHistory(_selectedMonth.value)
+    }
+
+    private fun refreshCurrencyHistory(month: Int) {
+        viewModelScope.launch {
+            _isLoadingHistory.value = true
+            _currencyHistory.value = currencyRepository.fetchMonthlyHistory(month)
+            _isLoadingHistory.value = false
+        }
     }
 
     fun setJakartaFilter(category: EventCategory) {
         _jakartaFilter.value = category
     }
 
-    fun refreshJakartaEvents() {
-        if (_jakartaEventsState.value.isLoading) return
+    fun refreshJakartaEvents(month: Int = _selectedMonth.value) {
         viewModelScope.launch {
             _jakartaEventsState.update { it.copy(isLoading = true) }
-            val (items, isFallback) = jakartaEventRepository.fetchJakartaEvents()
+            val (items, isFallback) = jakartaEventRepository.fetchJakartaEvents(month)
             _jakartaEventsState.value = FeedUiState(
                 items = items,
                 isLoading = false,
@@ -161,11 +188,10 @@ class MainViewModel(
         _techFilter.value = category
     }
 
-    fun refreshTechSecurity() {
-        if (_techState.value.isLoading) return
+    fun refreshTechSecurity(month: Int = _selectedMonth.value) {
         viewModelScope.launch {
             _techState.update { it.copy(isLoading = true) }
-            val (items, isFallback) = techSecurityRepository.fetchTechSecurityFeed()
+            val (items, isFallback) = techSecurityRepository.fetchTechSecurityFeed(month)
             _techState.value = FeedUiState(
                 items = items,
                 isLoading = false,

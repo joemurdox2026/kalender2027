@@ -5,17 +5,18 @@ import androidx.compose.ui.graphics.Color
 // Primary Navy Blue palette
 val NavyPrimary = Color(0xFF0B1F3A)
 val NavySecondary = Color(0xFF0F2544)
-val NavySurface = Color(0xFF142D52)
+val NavySurface = Color(0xFF173156)
 
-// Corporate Dark Green palette (month selector pills & arrows)
-val CorpGreenStart = Color(0xFF0F3D2E)
-val CorpGreenEnd = Color(0xFF14533E)
-val EmeraldBorder = Color(0xFF10B981)
-val EmeraldAccent = Color(0xFF6EE7B7)
+// Yellow / Gold accents used on Navy backgrounds
+val GoldPrimary = Color(0xFFFACC15)
+val GoldBright = Color(0xFFFDE047)
+val GoldDeep = Color(0xFFEAB308)
+val GoldSoftBg = Color(0xFFFEF9C3)
+val GoldTextDark = Color(0xFF854D0E)
 
 // Calendar Date Distinction Colors
-val WeekdayText = Color(0xFF1F2937)
-val SaturdayBlue = Color(0xFF1D4ED8)
+val WeekdayText = Color(0xFF1E293B)
+val SaturdayBlue = Color(0xFF2563EB)
 val SaturdayBg = Color(0xFFEFF6FF)
 val SundayRed = Color(0xFFDC2626)
 val SundayBg = Color(0xFFFEF2F2)
@@ -24,8 +25,8 @@ val HolidayBg = Color(0xFFFFE4E6)
 val CutiAmber = Color(0xFFB45309)
 val CutiBg = Color(0xFFFEF3C7)
 
-// Neutral Surfaces
-val ScreenBackground = Color(0xFFF3F6FA)
+// Clean White-Dominated Neutral Surfaces
+val ScreenBackground = Color(0xFFF8FAFC)
 val CardWhite = Color(0xFFFFFFFF)
 val SubtleBorder = Color(0xFFE2E8F0)
 val MutedText = Color(0xFF64748B)
@@ -38,3 +39,9 @@ val UrgencyMedium = Color(0xFFD97706)
 val UrgencyMediumBg = Color(0xFFFEF3C7)
 val UrgencyInfo = Color(0xFF0284C7)
 val UrgencyInfoBg = Color(0xFFE0F2FE)
+
+// Chart Colors (clean white card)
+val ChartPositive = Color(0xFF059669)
+val ChartNegative = Color(0xFFDC2626)
+val ChartLineNavy = Color(0xFF0B1F3A)
+val ChartFillTint = Color(0xFF0B1F3A)

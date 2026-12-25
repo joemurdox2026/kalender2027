@@ -57,13 +57,14 @@ import com.joemurdox2026.kalender2027.domain.model.Holiday
 import com.joemurdox2026.kalender2027.domain.model.HolidayCategory
 import com.joemurdox2026.kalender2027.domain.model.PolicyMetadata
 import com.joemurdox2026.kalender2027.ui.theme.CardWhite
-import com.joemurdox2026.kalender2027.ui.theme.CorpGreenEnd
-import com.joemurdox2026.kalender2027.ui.theme.CorpGreenStart
 import com.joemurdox2026.kalender2027.ui.theme.CutiAmber
 import com.joemurdox2026.kalender2027.ui.theme.CutiBg
 import com.joemurdox2026.kalender2027.ui.theme.DarkText
-import com.joemurdox2026.kalender2027.ui.theme.EmeraldAccent
-import com.joemurdox2026.kalender2027.ui.theme.EmeraldBorder
+import com.joemurdox2026.kalender2027.ui.theme.GoldBright
+import com.joemurdox2026.kalender2027.ui.theme.GoldDeep
+import com.joemurdox2026.kalender2027.ui.theme.GoldPrimary
+import com.joemurdox2026.kalender2027.ui.theme.GoldSoftBg
+import com.joemurdox2026.kalender2027.ui.theme.GoldTextDark
 import com.joemurdox2026.kalender2027.ui.theme.HolidayBg
 import com.joemurdox2026.kalender2027.ui.theme.HolidayCrimson
 import com.joemurdox2026.kalender2027.ui.theme.MutedText
@@ -110,7 +111,7 @@ fun CalendarScreen(
             .fillMaxSize()
             .background(ScreenBackground)
     ) {
-        // Navy Blue Header + Quick Action
+        // Navy Blue Header with Yellow/Gold accents
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -132,16 +133,15 @@ fun CalendarScreen(
                         Text(
                             text = "Libur Nasional & Cuti Bersama RI",
                             style = MaterialTheme.typography.bodySmall,
-                            color = EmeraldAccent
+                            color = GoldPrimary
                         )
                     }
 
-                    // Quick Action Button to Event Jakarta
+                    // Quick Action Button to Event Jakarta (Yellow accent on Navy)
                     Surface(
                         onClick = onOpenJakartaEvents,
-                        color = CorpGreenStart,
+                        color = GoldPrimary,
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, EmeraldBorder),
                         modifier = Modifier.defaultMinSize(minHeight = 40.dp)
                     ) {
                         Row(
@@ -151,21 +151,22 @@ fun CalendarScreen(
                             Icon(
                                 imageVector = Icons.Filled.Event,
                                 contentDescription = "Event Jakarta",
-                                tint = EmeraldAccent,
+                                tint = NavyPrimary,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "Event Jakarta",
-                                color = Color.White,
+                                color = NavyPrimary,
                                 style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
                                 maxLines = 1
                             )
                         }
                     }
                 }
 
-                // Responsive Month Navigation Row (Corporate Dark Green pills + arrows)
+                // Month Navigation Row (Yellow/Gold active pill & arrows on Navy)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -208,22 +209,22 @@ fun CalendarScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Calendar Card
+            // Clean Modern Calendar Card
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = CardWhite),
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                     border = BorderStroke(1.dp, SubtleBorder)
                 ) {
                     Column {
-                        // Navy Card Header
+                        // Navy Card Header with Yellow badge
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(Brush.horizontalGradient(listOf(NavyPrimary, NavySecondary)))
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                                .padding(horizontal = 18.dp, vertical = 14.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -233,13 +234,13 @@ fun CalendarScreen(
                                 color = Color.White
                             )
                             Surface(
-                                color = CorpGreenEnd.copy(alpha = 0.85f),
+                                color = GoldPrimary.copy(alpha = 0.16f),
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, EmeraldBorder)
+                                border = BorderStroke(1.dp, GoldPrimary)
                             ) {
                                 Text(
                                     text = "${monthHolidays.size} Agenda",
-                                    color = EmeraldAccent,
+                                    color = GoldBright,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
@@ -270,17 +271,17 @@ fun CalendarScreen(
                             }
                         }
 
-                        // Date cells (7 columns per row)
+                        // Date cells
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                .padding(horizontal = 8.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             monthGrid.chunked(7).forEach { week ->
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                                 ) {
                                     week.forEach { date ->
                                         Box(modifier = Modifier.weight(1f)) {
@@ -309,11 +310,12 @@ fun CalendarScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                                .background(Color(0xFFF8FAFC))
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            LegendItem(color = HolidayCrimson, label = "Libur Nasional")
+                            LegendItem(color = HolidayCrimson, label = "Libur")
                             LegendItem(color = CutiAmber, label = "Cuti Bersama")
                             LegendItem(color = SaturdayBlue, label = "Sabtu")
                             LegendItem(color = SundayRed, label = "Minggu")
@@ -322,7 +324,7 @@ fun CalendarScreen(
                 }
             }
 
-            // Policy Update Banner
+            // Policy Update Card
             item {
                 PolicyBannerCard(
                     policyMetadata = policyMetadata,
@@ -332,7 +334,7 @@ fun CalendarScreen(
                 )
             }
 
-            // Agenda Bulan Ini section header
+            // Agenda Bulan Ini
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -356,7 +358,7 @@ fun CalendarScreen(
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = CardWhite),
                         border = BorderStroke(1.dp, SubtleBorder)
                     ) {
@@ -392,15 +394,15 @@ private fun MonthArrowButton(
         modifier = Modifier
             .size(40.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(Brush.verticalGradient(listOf(CorpGreenStart, CorpGreenEnd)))
-            .border(1.dp, EmeraldBorder, RoundedCornerShape(12.dp))
+            .background(NavySecondary)
+            .border(1.2.dp, GoldPrimary, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = EmeraldAccent,
+            tint = GoldPrimary,
             modifier = Modifier.size(22.dp)
         )
     }
@@ -413,12 +415,12 @@ private fun MonthPill(
     onClick: () -> Unit
 ) {
     val backgroundBrush = if (isSelected) {
-        Brush.horizontalGradient(listOf(CorpGreenStart, CorpGreenEnd))
+        Brush.horizontalGradient(listOf(GoldPrimary, GoldDeep))
     } else {
-        Brush.horizontalGradient(listOf(NavySecondary.copy(alpha = 0.85f), NavySecondary.copy(alpha = 0.85f)))
+        Brush.horizontalGradient(listOf(NavySecondary.copy(alpha = 0.9f), NavySecondary.copy(alpha = 0.9f)))
     }
-    val borderColor = if (isSelected) EmeraldBorder else Color.White.copy(alpha = 0.22f)
-    val textColor = if (isSelected) EmeraldAccent else Color.White.copy(alpha = 0.88f)
+    val borderColor = if (isSelected) GoldBright else Color.White.copy(alpha = 0.2f)
+    val textColor = if (isSelected) NavyPrimary else Color.White.copy(alpha = 0.9f)
 
     Box(
         modifier = Modifier
@@ -459,8 +461,8 @@ private fun CalendarDayCell(
         else -> Color.Transparent
     }
     val borderColor = when {
-        isNational -> HolidayCrimson.copy(alpha = 0.45f)
-        isCuti -> CutiAmber.copy(alpha = 0.45f)
+        isNational -> HolidayCrimson.copy(alpha = 0.4f)
+        isCuti -> CutiAmber.copy(alpha = 0.4f)
         else -> Color.Transparent
     }
     val textColor = when {
@@ -479,11 +481,11 @@ private fun CalendarDayCell(
     Box(
         modifier = Modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(bgColor)
             .then(
                 if (borderColor != Color.Transparent) {
-                    Modifier.border(1.dp, borderColor, RoundedCornerShape(10.dp))
+                    Modifier.border(1.dp, borderColor, RoundedCornerShape(12.dp))
                 } else {
                     Modifier
                 }
@@ -542,9 +544,9 @@ private fun PolicyBannerCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = CardWhite),
-        border = BorderStroke(1.dp, if (policyMetadata.hasNewRevision) EmeraldBorder else SubtleBorder)
+        border = BorderStroke(1.dp, if (policyMetadata.hasNewRevision) GoldDeep else SubtleBorder)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
@@ -559,7 +561,7 @@ private fun PolicyBannerCard(
                     Icon(
                         imageVector = Icons.Filled.Verified,
                         contentDescription = null,
-                        tint = if (policyMetadata.hasNewRevision) EmeraldBorder else NavyPrimary,
+                        tint = if (policyMetadata.hasNewRevision) GoldDeep else NavyPrimary,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -573,7 +575,7 @@ private fun PolicyBannerCard(
                 Text(
                     text = "v${policyMetadata.version}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = CorpGreenStart,
+                    color = NavyPrimary,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -589,21 +591,21 @@ private fun PolicyBannerCard(
             OutlinedButton(
                 onClick = onCheckUpdate,
                 enabled = !isSyncing,
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, EmeraldBorder),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, NavyPrimary),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = CorpGreenStart.copy(alpha = 0.08f),
-                    contentColor = CorpGreenStart
+                    containerColor = Color.White,
+                    contentColor = NavyPrimary
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .defaultMinSize(minHeight = 40.dp)
+                    .defaultMinSize(minHeight = 42.dp)
             ) {
                 if (isSyncing) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(16.dp),
                         strokeWidth = 2.dp,
-                        color = CorpGreenStart
+                        color = NavyPrimary
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Memeriksa Pembaruan...", style = MaterialTheme.typography.labelLarge)
@@ -635,7 +637,7 @@ fun HolidayAgendaCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = CardWhite),
         border = BorderStroke(1.dp, SubtleBorder)
     ) {
@@ -649,9 +651,9 @@ fun HolidayAgendaCard(
                 modifier = Modifier
                     .width(54.dp)
                     .height(54.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(badgeBg)
-                    .border(1.dp, accentColor.copy(alpha = 0.35f), RoundedCornerShape(12.dp)),
+                    .border(1.dp, accentColor.copy(alpha = 0.35f), RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -699,12 +701,12 @@ fun HolidayAgendaCard(
                     }
                     if (holiday.isPolicyUpdated) {
                         Surface(
-                            color = CorpGreenStart.copy(alpha = 0.12f),
+                            color = GoldSoftBg,
                             shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
                                 text = "Diperbarui",
-                                color = CorpGreenStart,
+                                color = GoldTextDark,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)

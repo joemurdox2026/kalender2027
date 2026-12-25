@@ -74,6 +74,20 @@ data class ExchangeRateInfo(
     val isOfflineCache: Boolean = false
 )
 
+data class ExchangeRatePoint(
+    val date: String,
+    val label: String,
+    val rate: Double
+)
+
+data class CurrencyHistoryData(
+    val month: Int,
+    val yearShown: Int,
+    val isHistoricalReference: Boolean,
+    val points: List<ExchangeRatePoint>,
+    val note: String
+)
+
 data class PolicyMetadata(
     val version: String,
     val skbNumber: String,

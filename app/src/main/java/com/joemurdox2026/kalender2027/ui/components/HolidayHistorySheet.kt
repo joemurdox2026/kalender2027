@@ -34,11 +34,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.joemurdox2026.kalender2027.domain.model.Holiday
 import com.joemurdox2026.kalender2027.domain.model.HolidayCategory
-import com.joemurdox2026.kalender2027.ui.theme.CorpGreenEnd
-import com.joemurdox2026.kalender2027.ui.theme.CorpGreenStart
 import com.joemurdox2026.kalender2027.ui.theme.CutiAmber
 import com.joemurdox2026.kalender2027.ui.theme.CutiBg
-import com.joemurdox2026.kalender2027.ui.theme.EmeraldAccent
+import com.joemurdox2026.kalender2027.ui.theme.GoldPrimary
+import com.joemurdox2026.kalender2027.ui.theme.GoldSoftBg
+import com.joemurdox2026.kalender2027.ui.theme.GoldTextDark
 import com.joemurdox2026.kalender2027.ui.theme.HolidayBg
 import com.joemurdox2026.kalender2027.ui.theme.HolidayCrimson
 import com.joemurdox2026.kalender2027.ui.theme.NavyPrimary
@@ -60,12 +60,12 @@ fun HolidayHistoryBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = Color.White,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 22.dp)
                 .padding(bottom = 28.dp)
         ) {
             Row(
@@ -86,7 +86,7 @@ fun HolidayHistoryBottomSheet(
 
                 if (holiday.isPolicyUpdated) {
                     Surface(
-                        color = CorpGreenStart.copy(alpha = 0.12f),
+                        color = GoldSoftBg,
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Row(
@@ -96,13 +96,13 @@ fun HolidayHistoryBottomSheet(
                             Icon(
                                 imageVector = Icons.Filled.Verified,
                                 contentDescription = null,
-                                tint = CorpGreenEnd,
+                                tint = GoldTextDark,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "Kebijakan Diperbarui",
-                                color = CorpGreenStart,
+                                color = GoldTextDark,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold
                             )
@@ -144,22 +144,22 @@ fun HolidayHistoryBottomSheet(
                     .fillMaxWidth()
                     .background(
                         brush = Brush.horizontalGradient(listOf(NavyPrimary, NavySecondary)),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(16.dp)
                     )
-                    .padding(14.dp)
+                    .padding(16.dp)
             ) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Filled.HistoryEdu,
                             contentDescription = null,
-                            tint = EmeraldAccent,
+                            tint = GoldPrimary,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Sejarah & Latar Belakang",
-                            color = EmeraldAccent,
+                            color = GoldPrimary,
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
@@ -178,8 +178,8 @@ fun HolidayHistoryBottomSheet(
                 onClick = onDismiss,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(46.dp),
-                shape = RoundedCornerShape(12.dp),
+                    .height(48.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = NavyPrimary)
             ) {
                 Text(

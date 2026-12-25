@@ -2,12 +2,12 @@ package com.joemurdox2026.kalender2027.ui.navigation
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.CurrencyExchange
 import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -35,10 +35,10 @@ enum class BottomNavTab(
         selectedIcon = Icons.Filled.Security,
         unselectedIcon = Icons.Outlined.Security
     ),
-    INFO(
-        route = "info",
-        label = "Info & Kurs",
-        selectedIcon = Icons.Filled.Info,
-        unselectedIcon = Icons.Outlined.Info
+    KURS(
+        route = "kurs",
+        label = "Kurs",
+        selectedIcon = Icons.Filled.CurrencyExchange,
+        unselectedIcon = Icons.Outlined.CurrencyExchange
     )
 }
