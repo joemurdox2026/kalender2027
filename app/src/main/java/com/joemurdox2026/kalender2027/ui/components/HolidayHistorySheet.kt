@@ -245,7 +245,7 @@ fun HolidayHistoryBottomSheet(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Catatan Pribadi (Tersimpan Lokal)",
+                            text = "Catatan",
                             color = NoteGreen,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold

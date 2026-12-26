@@ -319,12 +319,12 @@ fun CalendarScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(Color(0xFFF8FAFC))
-                                .padding(horizontal = 8.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                                .padding(horizontal = 6.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             LegendItem(color = HolidayCrimson, label = "Libur")
-                            LegendItem(color = CutiPurple, label = "Cuti")
+                            LegendItem(color = CutiPurple, label = "Cuti Bersama")
                             LegendItem(color = NoteGreen, label = "Catatan")
                             LegendItem(color = SaturdayBlue, label = "Sabtu")
                             LegendItem(color = SundayRed, label = "Minggu")
