@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.joemurdox2026.kalender2027.data.repository.CurrencyRepository
 import com.joemurdox2026.kalender2027.data.repository.HolidayRepository
 import com.joemurdox2026.kalender2027.data.repository.JakartaEventRepository
+import com.joemurdox2026.kalender2027.data.repository.NoteRepository
 import com.joemurdox2026.kalender2027.data.repository.TechSecurityRepository
 import com.joemurdox2026.kalender2027.domain.model.CurrencyHistoryData
 import com.joemurdox2026.kalender2027.domain.model.EventCategory
@@ -31,8 +32,14 @@ data class FeedUiState<T>(
     val isOfflineFallback: Boolean = false
 )
 
+data class DateSheetSelection(
+    val date: String,
+    val holiday: Holiday? = null
+)
+
 class MainViewModel(
     private val holidayRepository: HolidayRepository,
+    private val noteRepository: NoteRepository,
     private val currencyRepository: CurrencyRepository,
     private val jakartaEventRepository: JakartaEventRepository,
     private val techSecurityRepository: TechSecurityRepository
@@ -40,6 +47,9 @@ class MainViewModel(
 
     val holidays: StateFlow<List<Holiday>> = holidayRepository.holidaysFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val notesByDate: StateFlow<Map<String, String>> = noteRepository.notesByDateFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     val policyMetadata: StateFlow<PolicyMetadata> = holidayRepository.policyMetadataFlow
         .stateIn(
@@ -59,8 +69,8 @@ class MainViewModel(
     private val _selectedMonth = MutableStateFlow(1)
     val selectedMonth: StateFlow<Int> = _selectedMonth.asStateFlow()
 
-    private val _selectedHolidayForSheet = MutableStateFlow<Holiday?>(null)
-    val selectedHolidayForSheet: StateFlow<Holiday?> = _selectedHolidayForSheet.asStateFlow()
+    private val _selectedDateForSheet = MutableStateFlow<DateSheetSelection?>(null)
+    val selectedDateForSheet: StateFlow<DateSheetSelection?> = _selectedDateForSheet.asStateFlow()
 
     private val _isSyncingPolicy = MutableStateFlow(false)
     val isSyncingPolicy: StateFlow<Boolean> = _isSyncingPolicy.asStateFlow()
@@ -125,12 +135,28 @@ class MainViewModel(
         }
     }
 
-    fun openHolidaySheet(holiday: Holiday) {
-        _selectedHolidayForSheet.value = holiday
+    fun openDateSheet(date: String, holiday: Holiday?) {
+        _selectedDateForSheet.value = DateSheetSelection(date = date, holiday = holiday)
     }
 
-    fun dismissHolidaySheet() {
-        _selectedHolidayForSheet.value = null
+    fun openHolidaySheet(holiday: Holiday) {
+        _selectedDateForSheet.value = DateSheetSelection(date = holiday.date, holiday = holiday)
+    }
+
+    fun dismissDateSheet() {
+        _selectedDateForSheet.value = null
+    }
+
+    fun saveManualNote(date: String, content: String) {
+        viewModelScope.launch {
+            noteRepository.saveNote(date, content)
+        }
+    }
+
+    fun deleteManualNote(date: String) {
+        viewModelScope.launch {
+            noteRepository.deleteNote(date)
+        }
     }
 
     fun checkSkbPolicyUpdate() {
@@ -202,6 +228,7 @@ class MainViewModel(
 
     class Factory(
         private val holidayRepository: HolidayRepository,
+        private val noteRepository: NoteRepository,
         private val currencyRepository: CurrencyRepository,
         private val jakartaEventRepository: JakartaEventRepository,
         private val techSecurityRepository: TechSecurityRepository
@@ -210,6 +237,7 @@ class MainViewModel(
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             return MainViewModel(
                 holidayRepository = holidayRepository,
+                noteRepository = noteRepository,
                 currencyRepository = currencyRepository,
                 jakartaEventRepository = jakartaEventRepository,
                 techSecurityRepository = techSecurityRepository

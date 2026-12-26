@@ -22,8 +22,10 @@ val SundayRed = Color(0xFFDC2626)
 val SundayBg = Color(0xFFFEF2F2)
 val HolidayCrimson = Color(0xFFBE123C)
 val HolidayBg = Color(0xFFFFE4E6)
-val CutiAmber = Color(0xFFB45309)
-val CutiBg = Color(0xFFFEF3C7)
+val CutiPurple = Color(0xFF7C3AED)
+val CutiBg = Color(0xFFF3E8FF)
+val NoteGreen = Color(0xFF16A34A)
+val NoteBg = Color(0xFFDCFCE7)
 
 // Clean White-Dominated Neutral Surfaces
 val ScreenBackground = Color(0xFFF8FAFC)

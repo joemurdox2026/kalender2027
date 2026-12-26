@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
                 val viewModel: MainViewModel = viewModel(
                     factory = MainViewModel.Factory(
                         holidayRepository = app.holidayRepository,
+                        noteRepository = app.noteRepository,
                         currencyRepository = app.currencyRepository,
                         jakartaEventRepository = app.jakartaEventRepository,
                         techSecurityRepository = app.techSecurityRepository
@@ -72,10 +73,11 @@ private fun Kalender2027App(viewModel: MainViewModel) {
 
     val selectedMonth by viewModel.selectedMonth.collectAsStateWithLifecycle()
     val holidays by viewModel.holidays.collectAsStateWithLifecycle()
+    val notesByDate by viewModel.notesByDate.collectAsStateWithLifecycle()
     val policyMetadata by viewModel.policyMetadata.collectAsStateWithLifecycle()
     val isSyncingPolicy by viewModel.isSyncingPolicy.collectAsStateWithLifecycle()
     val policySyncMessage by viewModel.policySyncMessage.collectAsStateWithLifecycle()
-    val selectedHolidayForSheet by viewModel.selectedHolidayForSheet.collectAsStateWithLifecycle()
+    val selectedDateForSheet by viewModel.selectedDateForSheet.collectAsStateWithLifecycle()
 
     val exchangeRate by viewModel.cachedExchangeRate.collectAsStateWithLifecycle()
     val isRefreshingRate by viewModel.isRefreshingRate.collectAsStateWithLifecycle()
@@ -150,12 +152,14 @@ private fun Kalender2027App(viewModel: MainViewModel) {
                     CalendarScreen(
                         selectedMonth = selectedMonth,
                         holidays = holidays,
+                        notesByDate = notesByDate,
                         policyMetadata = policyMetadata,
                         isSyncingPolicy = isSyncingPolicy,
                         policySyncMessage = policySyncMessage,
                         onSelectMonth = viewModel::selectMonth,
                         onPreviousMonth = viewModel::previousMonth,
                         onNextMonth = viewModel::nextMonth,
+                        onDateClick = viewModel::openDateSheet,
                         onHolidayClick = viewModel::openHolidaySheet,
                         onCheckPolicyUpdate = viewModel::checkSkbPolicyUpdate,
                         onOpenJakartaEvents = { navigateToTab(BottomNavTab.JAKARTA) }
@@ -196,10 +200,14 @@ private fun Kalender2027App(viewModel: MainViewModel) {
         }
     }
 
-    selectedHolidayForSheet?.let { holiday ->
+    selectedDateForSheet?.let { selection ->
         HolidayHistoryBottomSheet(
-            holiday = holiday,
-            onDismiss = viewModel::dismissHolidaySheet
+            date = selection.date,
+            holiday = selection.holiday,
+            existingNote = notesByDate[selection.date].orEmpty(),
+            onSaveNote = { content -> viewModel.saveManualNote(selection.date, content) },
+            onDeleteNote = { viewModel.deleteManualNote(selection.date) },
+            onDismiss = viewModel::dismissDateSheet
         )
     }
 }

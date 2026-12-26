@@ -57,8 +57,8 @@ import com.joemurdox2026.kalender2027.domain.model.Holiday
 import com.joemurdox2026.kalender2027.domain.model.HolidayCategory
 import com.joemurdox2026.kalender2027.domain.model.PolicyMetadata
 import com.joemurdox2026.kalender2027.ui.theme.CardWhite
-import com.joemurdox2026.kalender2027.ui.theme.CutiAmber
 import com.joemurdox2026.kalender2027.ui.theme.CutiBg
+import com.joemurdox2026.kalender2027.ui.theme.CutiPurple
 import com.joemurdox2026.kalender2027.ui.theme.DarkText
 import com.joemurdox2026.kalender2027.ui.theme.GoldBright
 import com.joemurdox2026.kalender2027.ui.theme.GoldDeep
@@ -70,6 +70,8 @@ import com.joemurdox2026.kalender2027.ui.theme.HolidayCrimson
 import com.joemurdox2026.kalender2027.ui.theme.MutedText
 import com.joemurdox2026.kalender2027.ui.theme.NavyPrimary
 import com.joemurdox2026.kalender2027.ui.theme.NavySecondary
+import com.joemurdox2026.kalender2027.ui.theme.NoteBg
+import com.joemurdox2026.kalender2027.ui.theme.NoteGreen
 import com.joemurdox2026.kalender2027.ui.theme.SaturdayBlue
 import com.joemurdox2026.kalender2027.ui.theme.ScreenBackground
 import com.joemurdox2026.kalender2027.ui.theme.SubtleBorder
@@ -83,12 +85,14 @@ import java.time.LocalDate
 fun CalendarScreen(
     selectedMonth: Int,
     holidays: List<Holiday>,
+    notesByDate: Map<String, String>,
     policyMetadata: PolicyMetadata,
     isSyncingPolicy: Boolean,
     policySyncMessage: String?,
     onSelectMonth: (Int) -> Unit,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
+    onDateClick: (String, Holiday?) -> Unit,
     onHolidayClick: (Holiday) -> Unit,
     onCheckPolicyUpdate: () -> Unit,
     onOpenJakartaEvents: () -> Unit
@@ -98,6 +102,12 @@ fun CalendarScreen(
         val date = DateUtils.parseIsoDate(holiday.date)
         date != null && date.monthValue == selectedMonth
     }
+    val monthNotes = notesByDate.entries
+        .filter { (dateStr, content) ->
+            val date = DateUtils.parseIsoDate(dateStr)
+            content.isNotBlank() && date != null && date.monthValue == selectedMonth
+        }
+        .sortedBy { it.key }
     val monthGrid = DateUtils.generateMonthGrid(DateUtils.CALENDAR_YEAR, selectedMonth)
     val pillListState = rememberLazyListState()
 
@@ -288,14 +298,12 @@ fun CalendarScreen(
                                             if (date != null) {
                                                 val iso = date.toString()
                                                 val holiday = holidaysByDate[iso]
+                                                val hasNote = !notesByDate[iso].isNullOrBlank()
                                                 CalendarDayCell(
                                                     date = date,
                                                     holiday = holiday,
-                                                    onClick = {
-                                                        if (holiday != null) {
-                                                            onHolidayClick(holiday)
-                                                        }
-                                                    }
+                                                    hasNote = hasNote,
+                                                    onClick = { onDateClick(iso, holiday) }
                                                 )
                                             } else {
                                                 Spacer(modifier = Modifier.aspectRatio(1f))
@@ -311,12 +319,13 @@ fun CalendarScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(Color(0xFFF8FAFC))
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                                .padding(horizontal = 8.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             LegendItem(color = HolidayCrimson, label = "Libur")
-                            LegendItem(color = CutiAmber, label = "Cuti Bersama")
+                            LegendItem(color = CutiPurple, label = "Cuti")
+                            LegendItem(color = NoteGreen, label = "Catatan")
                             LegendItem(color = SaturdayBlue, label = "Sabtu")
                             LegendItem(color = SundayRed, label = "Minggu")
                         }
@@ -342,19 +351,19 @@ fun CalendarScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Agenda Bulan Ini",
+                        text = "Agenda & Catatan Bulan Ini",
                         style = MaterialTheme.typography.titleLarge,
                         color = NavyPrimary
                     )
                     Text(
-                        text = "Ketuk untuk sejarah",
+                        text = "Ketuk tanggal",
                         style = MaterialTheme.typography.bodySmall,
                         color = MutedText
                     )
                 }
             }
 
-            if (monthHolidays.isEmpty()) {
+            if (monthHolidays.isEmpty() && monthNotes.isEmpty()) {
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -363,7 +372,7 @@ fun CalendarScreen(
                         border = BorderStroke(1.dp, SubtleBorder)
                     ) {
                         Text(
-                            text = "Tidak ada hari libur nasional atau cuti bersama pada bulan ${DateUtils.monthName(selectedMonth)} 2027.",
+                            text = "Belum ada agenda atau catatan pada bulan ${DateUtils.monthName(selectedMonth)} 2027. Ketuk tanggal mana saja di kalender untuk menambahkan catatan pribadi.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MutedText,
                             modifier = Modifier.padding(16.dp)
@@ -371,10 +380,22 @@ fun CalendarScreen(
                     }
                 }
             } else {
-                items(monthHolidays, key = { it.date }) { holiday ->
+                items(monthHolidays, key = { "hol_${it.date}" }) { holiday ->
                     HolidayAgendaCard(
                         holiday = holiday,
+                        hasNote = !notesByDate[holiday.date].isNullOrBlank(),
                         onClick = { onHolidayClick(holiday) }
+                    )
+                }
+
+                items(
+                    items = monthNotes.filter { (dateStr, _) -> !holidaysByDate.containsKey(dateStr) },
+                    key = { "note_${it.key}" }
+                ) { (dateStr, noteText) ->
+                    ManualNoteAgendaCard(
+                        dateStr = dateStr,
+                        noteContent = noteText,
+                        onClick = { onDateClick(dateStr, null) }
                     )
                 }
             }
@@ -448,6 +469,7 @@ private fun MonthPill(
 private fun CalendarDayCell(
     date: LocalDate,
     holiday: Holiday?,
+    hasNote: Boolean,
     onClick: () -> Unit
 ) {
     val isSaturday = date.dayOfWeek == DayOfWeek.SATURDAY
@@ -458,22 +480,25 @@ private fun CalendarDayCell(
     val bgColor = when {
         isNational -> HolidayBg
         isCuti -> CutiBg
+        hasNote -> NoteBg
         else -> Color.Transparent
     }
     val borderColor = when {
         isNational -> HolidayCrimson.copy(alpha = 0.4f)
-        isCuti -> CutiAmber.copy(alpha = 0.4f)
+        isCuti -> CutiPurple.copy(alpha = 0.45f)
+        hasNote -> NoteGreen.copy(alpha = 0.55f)
         else -> Color.Transparent
     }
     val textColor = when {
         isNational -> HolidayCrimson
-        isCuti -> CutiAmber
+        isCuti -> CutiPurple
         isSunday -> SundayRed
         isSaturday -> SaturdayBlue
+        hasNote -> NoteGreen
         else -> WeekdayText
     }
     val fontWeight = when {
-        isNational || isCuti -> FontWeight.ExtraBold
+        isNational || isCuti || hasNote -> FontWeight.ExtraBold
         isSunday || isSaturday -> FontWeight.SemiBold
         else -> FontWeight.Medium
     }
@@ -490,7 +515,7 @@ private fun CalendarDayCell(
                     Modifier
                 }
             )
-            .clickable(enabled = holiday != null, onClick = onClick),
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -503,14 +528,29 @@ private fun CalendarDayCell(
                 fontWeight = fontWeight,
                 fontSize = 14.sp
             )
-            if (holiday != null) {
+            if (holiday != null || hasNote) {
                 Spacer(modifier = Modifier.height(2.dp))
-                Box(
-                    modifier = Modifier
-                        .size(5.dp)
-                        .clip(CircleShape)
-                        .background(if (isNational) HolidayCrimson else CutiAmber)
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (holiday != null) {
+                        Box(
+                            modifier = Modifier
+                                .size(5.dp)
+                                .clip(CircleShape)
+                                .background(if (isNational) HolidayCrimson else CutiPurple)
+                        )
+                    }
+                    if (hasNote) {
+                        Box(
+                            modifier = Modifier
+                                .size(5.dp)
+                                .clip(CircleShape)
+                                .background(NoteGreen)
+                        )
+                    }
+                }
             }
         }
     }
@@ -626,10 +666,11 @@ private fun PolicyBannerCard(
 @Composable
 fun HolidayAgendaCard(
     holiday: Holiday,
+    hasNote: Boolean = false,
     onClick: () -> Unit
 ) {
     val isNational = holiday.category == HolidayCategory.LIBUR_NASIONAL
-    val accentColor = if (isNational) HolidayCrimson else CutiAmber
+    val accentColor = if (isNational) HolidayCrimson else CutiPurple
     val badgeBg = if (isNational) HolidayBg else CutiBg
     val date = DateUtils.parseIsoDate(holiday.date)
 
@@ -699,6 +740,20 @@ fun HolidayAgendaCard(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
+                    if (hasNote) {
+                        Surface(
+                            color = NoteBg,
+                            shape = RoundedCornerShape(6.dp)
+                        ) {
+                            Text(
+                                text = "Catatan",
+                                color = NoteGreen,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
                     if (holiday.isPolicyUpdated) {
                         Surface(
                             color = GoldSoftBg,
@@ -718,8 +773,89 @@ fun HolidayAgendaCard(
 
             Icon(
                 imageVector = Icons.Filled.ChevronRight,
-                contentDescription = "Lihat sejarah",
+                contentDescription = "Lihat detail & catatan",
                 tint = MutedText
+            )
+        }
+    }
+}
+
+@Composable
+private fun ManualNoteAgendaCard(
+    dateStr: String,
+    noteContent: String,
+    onClick: () -> Unit
+) {
+    val date = DateUtils.parseIsoDate(dateStr)
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = CardWhite),
+        border = BorderStroke(1.dp, NoteGreen.copy(alpha = 0.4f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(54.dp)
+                    .height(54.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(NoteBg)
+                    .border(1.dp, NoteGreen.copy(alpha = 0.45f), RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = date?.dayOfMonth?.toString() ?: "--",
+                        color = NoteGreen,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 18.sp
+                    )
+                    Text(
+                        text = date?.let { DateUtils.monthShortName(it.monthValue) } ?: "",
+                        color = NoteGreen,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = noteContent,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = DarkText,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Surface(
+                    color = NoteBg,
+                    shape = RoundedCornerShape(6.dp)
+                ) {
+                    Text(
+                        text = "Catatan Pribadi",
+                        color = NoteGreen,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+            }
+
+            Icon(
+                imageVector = Icons.Filled.ChevronRight,
+                contentDescription = "Edit catatan",
+                tint = NoteGreen
             )
         }
     }
